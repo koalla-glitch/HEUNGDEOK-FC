@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>홈 · 청주흥덕FC 꿈나무 장학회</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>홈 · 청주흥덕FC 꿈나무 장학회</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap"><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06361f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="꿈나무 장학회"></head>
 <body><main>
 <div class="hero"><div class="ring"></div><div class="ring r2"></div><div class="wrap"><span class="tag">CHEONGJU HEUNGDEOK FC · DREAM SCHOLARSHIP</span>
 <h1>꿈나무의 첫 골,<br><em>우리가 함께</em> 만듭니다</h1><p>청주흥덕FC 꿈나무 장학회는 그라운드 위에서 자라는 지역의 어린 선수들이 꿈을 포기하지 않도록 응원하고 지원합니다.</p>
 <div class="btns"><a class="btn b1" href="apply.html">장학생 지원 안내</a><a class="btn b2" href="about-purpose.html">장학회 알아보기</a></div></div></div>
 <div class="wrap"><div class="stats">
-<div class="stat"><b id="st_s">0</b><span>누적 장학생 (명)</span></div><div class="stat"><b id="st_a">0</b><span>누적 장학금 (원)</span></div><div class="stat"><b id="st_d">0</b><span>후원 회원 (명)</span></div><div class="stat"><b>2027</b><span>장학회 설립</span></div></div></div>
+<div class="stat"><b id="st_s">0</b><span>누적 장학생 (명)</span></div><div class="stat"><b id="st_a">0</b><span>누적 장학금 (원)</span></div><div class="stat"><b id="st_d">0</b><span>후원 회원 (명)</span></div><div class="stat"><b id="st_da">0</b><span>누적 후원금 (원)</span></div><div class="stat"><b>2027</b><span>장학회 설립</span></div></div></div>
 <section><div class="wrap"><span class="eyebrow">ABOUT</span><h2>꿈나무 장학회를 소개합니다</h2>
 <div class="grid4"><a class="card" href="about-purpose.html"><h3>장학회 소개</h3><p>설립 취지와 걸어온 길</p></a><a class="card" href="about-greeting.html"><h3>이사장 인사말</h3><p>꿈나무에게 전하는 마음</p></a>
 <a class="card" href="about-people.html"><h3>함께하는 사람들</h3><p>뜻을 함께하는 분들</p></a><a class="card" href="about-map.html"><h3>찾아오시는 길</h3><p>위치와 교통 안내</p></a></div></div></section>
@@ -15,5 +15,5 @@
 <script>(async()=>{if(!window.CFG||!CFG.url)return;try{const sb=supabase.createClient(new URL(CFG.url.trim()).origin,CFG.key.trim()),{data}=await sb.rpc('site_stats');if(!data)return;
 const n=v=>Number(v||0),won=v=>v>=1e8?(v/1e8).toFixed(1).replace(/\.0$/,'')+'억':v>=1e4?Math.floor(v/1e4).toLocaleString('ko-KR')+'만':v.toLocaleString('ko-KR');
 document.getElementById('st_s').textContent=n(data.scholars).toLocaleString('ko-KR');document.getElementById('st_d').textContent=n(data.donors).toLocaleString('ko-KR');
-document.getElementById('st_a').innerHTML=won(n(data.amount))+'<small style="font-size:.5em">원</small>'}catch(e){}})();</script>
+document.getElementById('st_da').innerHTML=won(n(data.donations))+'<small style="font-size:.5em">원</small>';document.getElementById('st_a').innerHTML=won(n(data.amount))+'<small style="font-size:.5em">원</small>'}catch(e){}})();</script>
 <script src="site.js"></script></body></html>
