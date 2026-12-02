@@ -24,5 +24,5 @@ const MENU=[
  document.body.insertAdjacentHTML('beforeend',
   `<footer><div class="wrap"><b>${SITE.name}</b>${SITE.addr} · Tel: ${SITE.tel} · E-mail: ${SITE.mail}<br>
   <p style="margin:12px 0">${MENU.map(m=>`<a href="${link(m)}">${m.t}</a>`).join('')}</p>
-  Copyright © ${SITE.name}. All rights reserved.</div></footer>`);
+  Copyright © ${SITE.name}. All rights reserved. <a href="admin.html" style="opacity:.45;margin:0 0 0 10px">관리자</a></div></footer>`);
 })();
