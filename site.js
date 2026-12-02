@@ -14,7 +14,7 @@ const MENU=[
   (m.s?`<div class="sub">${m.s.map(x=>`<a href="${x[1]}"${x[1]===cur?' class="on"':''}>${x[0]}</a>`).join('')}</div>`:'')+`</div>`).join('');
  document.body.insertAdjacentHTML('afterbegin',
   `<header><div class="wrap nav"><a class="logo" href="index.html"><i></i>${SITE.name}</a>
-  <nav id="nav">${nav}</nav><a class="cta" href="index.html#join">후원하기</a>
+  <nav id="nav">${nav}</nav><a class="cta" href="index.html#join">후원하기</a><a class="adm" href="admin.html">관리자</a>
   <button class="burger" aria-label="메뉴" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></header>`);
  const grp=MENU.find(own);
  if(document.body.dataset.title&&grp){
@@ -24,5 +24,5 @@ const MENU=[
  document.body.insertAdjacentHTML('beforeend',
   `<footer><div class="wrap"><b>${SITE.name}</b>${SITE.addr} · Tel: ${SITE.tel} · E-mail: ${SITE.mail}<br>
   <p style="margin:12px 0">${MENU.map(m=>`<a href="${link(m)}">${m.t}</a>`).join('')}</p>
-  Copyright © ${SITE.name}. All rights reserved. <a href="admin.html" style="opacity:.45;margin:0 0 0 10px">관리자</a></div></footer>`);
+  Copyright © ${SITE.name}. All rights reserved. <a href="admin.html" style="margin:0 0 0 10px;text-decoration:underline">관리자</a></div></footer>`);
 })();

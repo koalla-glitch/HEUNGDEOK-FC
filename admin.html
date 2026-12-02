@@ -25,7 +25,7 @@ const T={scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],[
 let sb;
 async function init(){
  if(!window.CFG||!CFG.url){$('#login').style.display='block';$('#login').innerHTML='<h2>설정이 필요합니다</h2><p>config.js 에 Supabase 주소와 키를 입력하세요.</p>';return}
- sb=sb||supabase.createClient(CFG.url,CFG.key);
+ sb=sb||supabase.createClient(new URL(CFG.url.trim()).origin,CFG.key.trim());
  const {data:{session}}=await sb.auth.getSession();if(!session)return show(0);
  const {data:ok}=await sb.rpc('is_admin');
  if(!ok){toast('관리자 권한이 없는 계정입니다');await sb.auth.signOut();return show(0)}

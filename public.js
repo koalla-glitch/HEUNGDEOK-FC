@@ -1,7 +1,7 @@
 /* story.html, archive.html 에서 관리자가 올린 내용을 불러와 보여줍니다. config.js가 비어 있으면 예시 내용이 그대로 보입니다. */
 (async()=>{const el=document.getElementById('dyn');if(!el||!window.CFG||!CFG.url)return;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const sb=supabase.createClient(CFG.url,CFG.key),k=el.dataset.kind,{data,error}=await sb.from(k).select('*').order('id',{ascending:false});
+const sb=supabase.createClient(new URL(CFG.url.trim()).origin,CFG.key.trim()),k=el.dataset.kind,{data,error}=await sb.from(k).select('*').order('id',{ascending:false});
 if(error)return;const d=r=>r.created_at.slice(0,10).replace(/-/g,'.');
 if(!data.length){el.innerHTML='<p style="color:var(--mute)">등록된 게시물이 없습니다.</p>';return}
 if(k==='files'){el.innerHTML=`<table><thead><tr><th>번호</th><th>제목</th><th>등록일</th><th>파일</th></tr></thead><tbody>${data.map((r,i)=>`<tr><td>${data.length-i}</td><td>${esc(r.title)}</td><td>${d(r)}</td><td><a class="dl" href="${esc(r.file_url)}" download="${esc(r.file_name)}" target="_blank">다운로드</a></td></tr>`).join('')}</tbody></table>`;return}
