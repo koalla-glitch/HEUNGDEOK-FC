@@ -34,13 +34,20 @@ const show=on=>{$('#login').style.display=on?'none':'block';$('#app').style.disp
 async function login(){const h=new URL(CFG.url.trim()).host;if(!/\.supabase\.(co|in)$/.test(h))return alert('config.js 의 url 이 Supabase 프로젝트 주소가 아닙니다.\n현재 값: '+CFG.url+'\n올바른 형태: https://프로젝트코드.supabase.co');const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return alert('로그인 실패: '+error.message+'\n(연결 주소: '+h+')');init()}
 async function logout(){await sb.auth.signOut();show(0)}
 function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].p?posts(k):grid(k)}
+const fmtM=v=>{const d=String(v??'').replace(/\D/g,'');return d?(+d).toLocaleString('en-US'):''};
+const fmtP=v=>{let d=String(v??'').replace(/\D/g,'').slice(0,11);
+ if(d.startsWith('02')){d=d.slice(0,10);return d.length<3?d:d.length<9?d.replace(/(\d{2})(\d+)/,'$1-$2'):d.replace(/(\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')}
+ if(d.length<4)return d;if(d.length<8)return d.replace(/(\d{3})(\d+)/,'$1-$2');
+ if(d.length===10)return d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
+ return d.replace(/(\d{3})(\d{4})(\d{0,4})/,'$1-$2-$3').replace(/-$/,'')};
+document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(f==='p')t.value=fmtP(t.value);else if(f==='m')t.value=fmtM(t.value)});
 async function grid(k){const c=T[k].c,{data,error}=await sb.from(k).select('*').order('id');if(error)return toast(error.message);
- const inp=(x,v,id)=>`<input ${id?`id="n_${x[0]}"`:`data-k="${x[0]}" value="${esc(v)}"`} ${x[2]?'type="number" inputmode="numeric"':''}>`;
+ const inp=(x,v,id)=>{const f=x[0]==='phone'?'p':x[2]?'m':'';return `<input ${id?`id="n_${x[0]}"`:`data-k="${x[0]}" value="${esc(f==='p'?fmtP(v):f==='m'?fmtM(v):v)}"`} ${f?`data-f="${f}" inputmode="${f==='p'?'tel':'numeric'}" ${f==='p'?'maxlength="13" placeholder="010-0000-0000"':'placeholder="0"'}`:''}>`};
  const am=c.find(x=>x[2]),sum=data.reduce((a,r)=>a+(+r[am[0]]||0),0);
  $('#view').innerHTML=`<div class="bar"><b>${T[k].l} 관리 · 총 ${data.length}명 · ${am[1]} 합계 ${sum.toLocaleString()}원</b><button onclick="csv('${k}')">엑셀(CSV) 내려받기</button></div><div class="scroll"><table class="g"><thead><tr><th>NO</th>${c.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr></thead><tbody>
  <tr class="new"><td>＋</td>${c.map(x=>`<td>${inp(x,'',1)}</td>`).join('')}<td><button class="p" onclick="add('${k}')">추가</button></td></tr>
  ${data.map((r,i)=>`<tr data-id="${r.id}"><td>${i+1}</td>${c.map(x=>`<td>${inp(x,r[x[0]])}</td>`).join('')}<td style="white-space:nowrap"><button onclick="save(this,'${k}')">저장</button> <button class="d" onclick="del('${k}',${r.id})">삭제</button></td></tr>`).join('')}</tbody></table></div>`}
-const val=(x,v)=>x[2]?(+v||0):v.trim()||null;
+const val=(x,v)=>x[2]?(parseInt(String(v).replace(/\D/g,''),10)||0):x[0]==='phone'?(fmtP(v)||null):v.trim()||null;
 async function add(k){const o={};T[k].c.forEach(x=>o[x[0]]=val(x,$('#n_'+x[0]).value));if(!o.name)return toast('성명을 입력하세요');
  const {error}=await sb.from(k).insert(o);error?toast(error.message):(toast('추가되었습니다'),grid(k))}
 async function save(b,k){const tr=b.closest('tr'),o={};T[k].c.forEach(x=>o[x[0]]=val(x,tr.querySelector(`[data-k=${x[0]}]`).value));
