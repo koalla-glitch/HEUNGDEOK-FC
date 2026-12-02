@@ -11,7 +11,7 @@ input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}.f{display:grid;gap:10px;margin-bottom:24px}
 .login{max-width:360px;margin:90px auto 0}.item{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item img{width:72px;height:72px;object-fit:cover;border-radius:10px}.item div{flex:1}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 20px;border-radius:99px;display:none;z-index:9}
-.chk{display:flex;gap:20px;flex-wrap:wrap}.chk label{display:flex;align-items:center;gap:6px}input[type=checkbox]{width:auto}.item{flex-wrap:wrap}.item button{margin-left:2px}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06361f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="꿈나무 장학회"><script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._dp=e})</script></head><body>
+.chk{display:flex;gap:20px;flex-wrap:wrap}.chk label{display:flex;align-items:center;gap:6px}input[type=checkbox]{width:auto}.item{flex-wrap:wrap}.item button{margin-left:2px}.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0 24px}.kpi div{background:var(--bg2);border-radius:14px;padding:14px}.kpi span{font-size:13px;color:var(--mute)}.kpi b{display:block;font-size:26px;color:var(--green);line-height:1.3}.kpi small{color:var(--mute)}.chartv{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:2px solid var(--green);margin-top:8px}.chartv i{flex:1;background:var(--lime);border-radius:3px 3px 0 0;min-height:3px}.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:24px}h4{margin:18px 0 4px}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06361f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="꿈나무 장학회"><script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._dp=e})</script></head><body>
 <div id="login" class="login box" style="display:none"><h2>관리자 로그인</h2><div class="f" style="margin-top:14px"><input id="em" type="email" placeholder="이메일"><input id="pw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')login()"><button class="p" onclick="login()">로그인</button></div><a href="index.html" style="color:var(--mute);font-size:14px">← 홈페이지로</a></div>
 <div id="app" style="display:none"><div class="top"><div class="wrap"><b>관리자 모드</b><span><a href="index.html" style="margin-right:14px">홈페이지</a><button onclick="logout()">로그아웃</button></span></div></div>
 <div class="wrap"><div class="tabs" id="tabs"></div><div class="box" id="view"></div></div></div><div id="toast"></div>
@@ -21,7 +21,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>(
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
 const T={notices:{l:'공지사항',n:1},scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],['sport','종목'],['amount','장학금액',1],['note','비고']]},
  donors:{l:'후원회원',c:[['name','성명'],['phone','전화번호'],['amount','후원액',1],['note','비고']]},
- stories:{l:'활동스토리',p:1},files:{l:'자료실',p:1}};
+ stories:{l:'활동스토리',p:1},files:{l:'자료실',p:1},stats:{l:'방문 통계',v:1}};
 let sb;
 async function init(){
  if(!window.CFG||!CFG.url){$('#login').style.display='block';$('#login').innerHTML='<h2>설정이 필요합니다</h2><p>config.js 에 Supabase 주소와 키를 입력하세요.</p>';return}
@@ -29,11 +29,11 @@ async function init(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return show(0);
  const {data:ok}=await sb.rpc('is_admin');
  if(!ok){toast('관리자 권한이 없는 계정입니다');await sb.auth.signOut();return show(0)}
- $('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('notices')}
+ try{localStorage.setItem('no-count','1')}catch(e){}$('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('notices')}
 const show=on=>{$('#login').style.display=on?'none':'block';$('#app').style.display=on?'block':'none'};
 async function login(){const h=new URL(CFG.url.trim()).host;if(!/\.supabase\.(co|in)$/.test(h))return alert('config.js 의 url 이 Supabase 프로젝트 주소가 아닙니다.\n현재 값: '+CFG.url+'\n올바른 형태: https://프로젝트코드.supabase.co');const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return alert('로그인 실패: '+error.message+'\n(연결 주소: '+h+')');init()}
 async function logout(){await sb.auth.signOut();show(0)}
-function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].n?notices():T[k].p?posts(k):grid(k)}
+function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].v?visits():T[k].n?notices():T[k].p?posts(k):grid(k)}
 const fmtM=v=>{const d=String(v??'').replace(/\D/g,'');return d?(+d).toLocaleString('en-US'):''};
 const fmtP=v=>{let d=String(v??'').replace(/\D/g,'').slice(0,11);
  if(d.startsWith('02')){d=d.slice(0,10);return d.length<3?d:d.length<9?d.replace(/(\d{2})(\d+)/,'$1-$2'):d.replace(/(\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')}
@@ -81,5 +81,14 @@ const editN=id=>{editId=id;notices().then(()=>scrollTo(0,0))};
 async function pinN(id,v){const {error}=await sb.from('notices').update({pinned:v}).eq('id',id);error?toast(error.message):notices()}
 async function pubN(id,v){const {error}=await sb.from('notices').update({published:v}).eq('id',id);error?toast(error.message):notices()}
 async function delN(id){if(!confirm('삭제할까요? 되돌릴 수 없습니다.'))return;const {error}=await sb.from('notices').delete().eq('id',id);error?toast(error.message):notices()}
+async function visits(){const {data,error}=await sb.from('visit_days').select('*').order('day',{ascending:false});if(error)return toast(error.message);
+ const kd=n=>new Date(Date.now()+9*36e5-n*864e5).toISOString().slice(0,10),m=new Map(data.map(r=>[r.day,r])),g=(d,k)=>+(m.get(d)&&m.get(d)[k]||0),fm=n=>n.toLocaleString('ko-KR');
+ const sum=(n,k)=>{let t=0;for(let i=0;i<n;i++)t+=g(kd(i),k);return t},tot=k=>data.reduce((a,r)=>a+(+r[k]||0),0);
+ const days=[...Array(30)].map((_,i)=>kd(29-i)),mx=Math.max(1,...days.map(d=>g(d,'visitors')));
+ const K=[['오늘',g(kd(0),'visitors'),g(kd(0),'views')],['어제',g(kd(1),'visitors'),g(kd(1),'views')],['최근 7일',sum(7,'visitors'),sum(7,'views')],['최근 30일',sum(30,'visitors'),sum(30,'views')],['누적',tot('visitors'),tot('views')]];
+ $('#view').innerHTML=`<div class="bar"><b>방문 통계</b><small>방문 = 같은 브라우저 하루 1회 · 페이지뷰 = 열어 본 페이지 수 · 관리자 본인 접속은 제외</small></div>
+ <div class="kpi">${K.map(([t,a,b])=>`<div><span>${t} 방문</span><b>${fm(a)}</b><small>페이지뷰 ${fm(b)}</small></div>`).join('')}</div>
+ <h4>최근 30일 방문</h4><div class="chartv">${days.map(d=>`<i title="${d} · 방문 ${g(d,'visitors')}" style="height:${Math.max(3,g(d,'visitors')/mx*100)}%"></i>`).join('')}</div><div class="axis"><span>${days[0].slice(5)}</span><span>${days[29].slice(5)}</span></div>
+ <h4>일별 기록</h4><div class="scroll"><table class="g" style="min-width:320px"><thead><tr><th>날짜</th><th>방문</th><th>페이지뷰</th></tr></thead><tbody>${data.slice(0,60).map(r=>`<tr><td style="width:auto">${r.day}</td><td>${fm(+r.visitors)}</td><td>${fm(+r.views)}</td></tr>`).join('')||'<tr><td colspan="3">아직 기록이 없습니다.</td></tr>'}</tbody></table></div>`}
 init();
 </script></body></html>

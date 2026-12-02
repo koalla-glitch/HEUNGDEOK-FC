@@ -42,3 +42,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   const msg=inapp?'📲 앱처럼 쓰려면 Chrome·Safari 등 기본 브라우저에서 열어 주세요.':ios?'📲 '+tip:'📲 홈 화면에 추가하면 앱처럼 사용할 수 있어요.',btn=inapp?(kakao?'열기':''):ios?'':'추가';
   document.body.insertAdjacentHTML('beforeend',`<div id="pwab"><span>${msg}</span>${btn?`<button onclick="pwaInstall()">${btn}</button>`:''}<button class="x" onclick="pwaClose()" aria-label="닫기">✕</button></div>`)},1200);
 })();
+
+/* 방문 집계: 날짜별 숫자만 Supabase에 기록합니다(개인정보 없음). 관리자로 로그인한 브라우저는 제외됩니다. */
+(function(){try{if(localStorage.getItem('no-count')||/bot|crawl|spider/i.test(navigator.userAgent))return;
+ const go=()=>{if(!window.CFG||!CFG.url)return;const o=new URL(CFG.url.trim()).origin,k=CFG.key.trim(),d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),n=localStorage.getItem('v-day')!==d,h={apikey:k,'Content-Type':'application/json'};
+  if(k.startsWith('eyJ'))h.Authorization='Bearer '+k;localStorage.setItem('v-day',d);
+  fetch(o+'/rest/v1/rpc/track_visit',{method:'POST',headers:h,body:JSON.stringify({is_new:n}),keepalive:true}).catch(()=>{})};
+ if(window.CFG)go();else{const s=document.createElement('script');s.src='config.js';s.onload=go;document.head.appendChild(s)}}catch(e){}})();
