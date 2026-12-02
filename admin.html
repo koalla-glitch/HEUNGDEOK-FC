@@ -15,7 +15,7 @@ input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l
 <div id="login" class="login box" style="display:none"><h2>관리자 로그인</h2><div class="f" style="margin-top:14px"><input id="em" type="email" placeholder="이메일"><input id="pw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')login()"><button class="p" onclick="login()">로그인</button></div><a href="index.html" style="color:var(--mute);font-size:14px">← 홈페이지로</a></div>
 <div id="app" style="display:none"><div class="top"><div class="wrap"><b>관리자 모드</b><span><a href="index.html" style="margin-right:14px">홈페이지</a><button onclick="logout()">로그아웃</button></span></div></div>
 <div class="wrap"><div class="tabs" id="tabs"></div><div class="box" id="view"></div></div></div><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js?v=3"></script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
@@ -31,7 +31,7 @@ async function init(){
  if(!ok){toast('관리자 권한이 없는 계정입니다');await sb.auth.signOut();return show(0)}
  $('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('scholars')}
 const show=on=>{$('#login').style.display=on?'none':'block';$('#app').style.display=on?'block':'none'};
-async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return toast('로그인 실패: '+error.message);init()}
+async function login(){const h=new URL(CFG.url.trim()).host;if(!/\.supabase\.(co|in)$/.test(h))return alert('config.js 의 url 이 Supabase 프로젝트 주소가 아닙니다.\n현재 값: '+CFG.url+'\n올바른 형태: https://프로젝트코드.supabase.co');const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return alert('로그인 실패: '+error.message+'\n(연결 주소: '+h+')');init()}
 async function logout(){await sb.auth.signOut();show(0)}
 function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].p?posts(k):grid(k)}
 async function grid(k){const c=T[k].c,{data,error}=await sb.from(k).select('*').order('id');if(error)return toast(error.message);
