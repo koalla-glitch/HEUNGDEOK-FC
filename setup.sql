@@ -17,3 +17,17 @@ insert into storage.buckets(id,name,public) values('media','media',true) on conf
 create policy media_admin on storage.objects for all to authenticated using(bucket_id='media' and is_admin()) with check(bucket_id='media' and is_admin());
 -- 관리자 계정을 Authentication > Users 에서 만든 뒤, 아래 이메일을 바꿔 한 번 더 Run 하세요.
 -- insert into admins(user_id) select id from auth.users where email='관리자이메일@example.com';
+
+-- [메인화면 수치용] 개인정보 없이 합계·인원수만 공개하는 함수 (이미 setup 을 실행했다면 이 부분만 따로 Run 하세요)
+create or replace function site_stats() returns json language sql security definer set search_path=public as $$
+ select json_build_object('scholars',(select count(*) from scholars),'amount',(select coalesce(sum(amount),0) from scholars),'donors',(select count(*) from donors),'donations',(select coalesce(sum(amount),0) from donors)) $$;
+grant execute on function site_stats() to anon, authenticated;
+
+-- [공지사항 관리용] 이미 setup 을 실행했다면 이 부분만 따로 Run 하세요
+create table notices(id bigint generated always as identity primary key,title text not null,body text,pinned boolean default false,published boolean default true,created_at timestamptz default now(),updated_at timestamptz default now());
+alter table notices enable row level security;
+create policy n_read on notices for select to anon,authenticated using(published or is_admin());
+create policy n_write on notices for all to authenticated using(is_admin()) with check(is_admin());
+grant select on notices to anon;
+grant select,insert,update,delete on notices to authenticated;
+grant usage,select on all sequences in schema public to authenticated;

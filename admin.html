@@ -11,7 +11,7 @@ input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l
 .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}.f{display:grid;gap:10px;margin-bottom:24px}
 .login{max-width:360px;margin:90px auto 0}.item{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.item img{width:72px;height:72px;object-fit:cover;border-radius:10px}.item div{flex:1}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 20px;border-radius:99px;display:none;z-index:9}
-</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06361f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="꿈나무 장학회"><script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._dp=e})</script></head><body>
+.chk{display:flex;gap:20px;flex-wrap:wrap}.chk label{display:flex;align-items:center;gap:6px}input[type=checkbox]{width:auto}.item{flex-wrap:wrap}.item button{margin-left:2px}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06361f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="꿈나무 장학회"><script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._dp=e})</script></head><body>
 <div id="login" class="login box" style="display:none"><h2>관리자 로그인</h2><div class="f" style="margin-top:14px"><input id="em" type="email" placeholder="이메일"><input id="pw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')login()"><button class="p" onclick="login()">로그인</button></div><a href="index.html" style="color:var(--mute);font-size:14px">← 홈페이지로</a></div>
 <div id="app" style="display:none"><div class="top"><div class="wrap"><b>관리자 모드</b><span><a href="index.html" style="margin-right:14px">홈페이지</a><button onclick="logout()">로그아웃</button></span></div></div>
 <div class="wrap"><div class="tabs" id="tabs"></div><div class="box" id="view"></div></div></div><div id="toast"></div>
@@ -19,7 +19,7 @@ input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
-const T={scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],['sport','종목'],['amount','장학금액',1],['note','비고']]},
+const T={notices:{l:'공지사항',n:1},scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],['sport','종목'],['amount','장학금액',1],['note','비고']]},
  donors:{l:'후원회원',c:[['name','성명'],['phone','전화번호'],['amount','후원액',1],['note','비고']]},
  stories:{l:'활동스토리',p:1},files:{l:'자료실',p:1}};
 let sb;
@@ -29,11 +29,11 @@ async function init(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return show(0);
  const {data:ok}=await sb.rpc('is_admin');
  if(!ok){toast('관리자 권한이 없는 계정입니다');await sb.auth.signOut();return show(0)}
- $('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('scholars')}
+ $('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('notices')}
 const show=on=>{$('#login').style.display=on?'none':'block';$('#app').style.display=on?'block':'none'};
 async function login(){const h=new URL(CFG.url.trim()).host;if(!/\.supabase\.(co|in)$/.test(h))return alert('config.js 의 url 이 Supabase 프로젝트 주소가 아닙니다.\n현재 값: '+CFG.url+'\n올바른 형태: https://프로젝트코드.supabase.co');const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return alert('로그인 실패: '+error.message+'\n(연결 주소: '+h+')');init()}
 async function logout(){await sb.auth.signOut();show(0)}
-function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].p?posts(k):grid(k)}
+function tab(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.id==='t_'+k));T[k].n?notices():T[k].p?posts(k):grid(k)}
 const fmtM=v=>{const d=String(v??'').replace(/\D/g,'');return d?(+d).toLocaleString('en-US'):''};
 const fmtP=v=>{let d=String(v??'').replace(/\D/g,'').slice(0,11);
  if(d.startsWith('02')){d=d.slice(0,10);return d.length<3?d:d.length<9?d.replace(/(\d{2})(\d+)/,'$1-$2'):d.replace(/(\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')}
@@ -66,5 +66,20 @@ async function addPost(k){const f=$('#pf').files[0],t=$('#pt').value.trim();if(!
  const {error}=await sb.from(k).insert({title:t,body:$('#pb')?$('#pb').value:null,file_path:p,file_name:f.name,file_url:sb.storage.from('media').getPublicUrl(p).data.publicUrl});if(error)throw error;
  toast('등록되었습니다');posts(k)}catch(e){toast('실패: '+e.message)}}
 async function delPost(k,id,p){if(!confirm('삭제할까요?'))return;await sb.storage.from('media').remove([p]);await sb.from(k).delete().eq('id',id);posts(k)}
+let editId=null;
+async function notices(){const {data,error}=await sb.from('notices').select('*').order('pinned',{ascending:false}).order('id',{ascending:false});if(error)return toast(error.message);
+ const e=data.find(r=>r.id===editId)||{};
+ $('#view').innerHTML=`<div class="f"><b>${e.id?'공지 수정':'새 공지 작성'}</b><input id="nt" placeholder="제목" value="${esc(e.title)}"><textarea id="nb" rows="8" placeholder="내용 (줄바꿈이 그대로 표시됩니다)">${esc(e.body)}</textarea>
+ <div class="chk"><label><input type="checkbox" id="np" ${e.pinned?'checked':''}> 📌 상단 고정</label><label><input type="checkbox" id="nv" ${e.id&&!e.published?'':'checked'}> 공개 (끄면 비공개 임시저장)</label></div>
+ <div><button class="p" onclick="saveN()">${e.id?'수정 저장':'등록'}</button> ${e.id?'<button onclick="editN(null)">취소</button>':''}</div></div>`+
+ (data.map(r=>`<div class="item"><div><b>${r.pinned?'📌 ':''}${esc(r.title)}</b>${r.published?'':' <small>(비공개)</small>'}<br><small>${r.created_at.slice(0,10)}</small></div><button onclick="editN(${r.id})">수정</button><button onclick="pinN(${r.id},${!r.pinned})">${r.pinned?'고정 해제':'고정'}</button><button onclick="pubN(${r.id},${!r.published})">${r.published?'비공개로':'공개로'}</button><button class="d" onclick="delN(${r.id})">삭제</button></div>`).join('')||'<p>등록된 공지가 없습니다.</p>')}
+async function saveN(){const t=$('#nt').value.trim();if(!t)return toast('제목을 입력하세요');
+ const o={title:t,body:$('#nb').value,pinned:$('#np').checked,published:$('#nv').checked,updated_at:new Date().toISOString()};
+ const {error}=editId?await sb.from('notices').update(o).eq('id',editId):await sb.from('notices').insert(o);
+ if(error)return toast(error.message);toast(editId?'수정되었습니다':'등록되었습니다');editId=null;notices()}
+const editN=id=>{editId=id;notices().then(()=>scrollTo(0,0))};
+async function pinN(id,v){const {error}=await sb.from('notices').update({pinned:v}).eq('id',id);error?toast(error.message):notices()}
+async function pubN(id,v){const {error}=await sb.from('notices').update({published:v}).eq('id',id);error?toast(error.message):notices()}
+async function delN(id){if(!confirm('삭제할까요? 되돌릴 수 없습니다.'))return;const {error}=await sb.from('notices').delete().eq('id',id);error?toast(error.message):notices()}
 init();
 </script></body></html>
