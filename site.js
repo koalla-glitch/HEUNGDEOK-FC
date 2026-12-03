@@ -1,3 +1,5 @@
+/* 안내 팝업: 홈페이지 준비가 끝나면 on 을 false 로 바꾸면 사라집니다. */
+const POPUP={on:true,text:'지금은 (사)청주 흥덕FC 꿈나무 장학회 홈페이지를 준비 중입니다.'};
 /* 메뉴는 이 파일 한 곳에서만 수정합니다. 모든 페이지의 상단 메뉴·소제목·푸터가 함께 바뀝니다. */
 const SITE={name:'(사)청주흥덕FC 꿈나무 장학회',
  addr:'(28549) 충청북도 청주시 서원구 사북로 87 수빈빌딩 4층',tel:'010-5461-0057',mail:'p323500@nate.com'};
@@ -49,3 +51,20 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
   if(k.startsWith('eyJ'))h.Authorization='Bearer '+k;localStorage.setItem('v-day',d);
   fetch(o+'/rest/v1/rpc/track_visit',{method:'POST',headers:h,body:JSON.stringify({is_new:n}),keepalive:true}).catch(()=>{})};
  if(window.CFG)go();else{const s=document.createElement('script');s.src='config.js';s.onload=go;document.head.appendChild(s)}}catch(e){}})();
+
+/* 안내 팝업 표시 (닫기 / 오늘 하루 보지 않기) */
+(function(){if(!POPUP.on)return;let hide='';try{hide=localStorage.getItem('popup-hide')||''}catch(e){}
+ const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);if(hide===today)return;
+ const st=document.createElement('style');st.textContent='#pop{position:fixed;inset:0;z-index:100;background:rgba(4,23,13,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s}#pop.on{opacity:1}'+
+ '#pop .box{background:var(--card,#fff);color:var(--ink,#0d1f17);width:100%;max-width:400px;border-radius:26px;padding:34px 28px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.35);transform:translateY(14px);transition:transform .3s}#pop.on .box{transform:none}'+
+ '#pop i{display:block;width:58px;height:58px;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--lime,#b6f23c),var(--green,#0a8f4e))}#pop small{display:block;color:var(--green,#0a8f4e);font-weight:700;letter-spacing:.14em;font-size:12px;margin-bottom:8px}'+
+ '#pop p{font-size:18px;font-weight:700;line-height:1.6;word-break:keep-all;margin:0 0 24px}#pop .bt{display:flex;gap:10px}#pop button{flex:1;font:inherit;font-size:14.5px;font-weight:700;padding:12px 8px;border-radius:99px;cursor:pointer;border:1.5px solid var(--green,#0a8f4e);background:none;color:var(--green,#0a8f4e)}#pop button.p{background:var(--green,#0a8f4e);color:#fff}#pop button:focus-visible{outline:3px solid var(--lime,#b6f23c);outline-offset:2px}';
+ document.head.appendChild(st);
+ const el=document.createElement('div');el.id='pop';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+ el.innerHTML='<div class="box"><i></i><small>NOTICE</small><p></p><div class="bt"><button id="pop-day">오늘 하루 보지 않기</button><button class="p" id="pop-x">닫기</button></div></div>';
+ el.querySelector('p').textContent=POPUP.text;
+ const close=()=>{el.classList.remove('on');document.body.style.overflow=prev;document.removeEventListener('keydown',key);setTimeout(()=>el.remove(),300)},key=e=>{if(e.key==='Escape')close()};let prev='';
+ el.querySelector('#pop-x').onclick=close;el.querySelector('#pop-day').onclick=()=>{try{localStorage.setItem('popup-hide',today)}catch(e){}close()};
+ el.addEventListener('click',e=>{if(e.target===el)close()});
+ setTimeout(()=>{prev=document.body.style.overflow;document.body.style.overflow='hidden';document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));document.addEventListener('keydown',key);el.querySelector('#pop-x').focus()},400);
+})();
