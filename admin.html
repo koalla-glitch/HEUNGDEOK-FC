@@ -19,9 +19,9 @@ input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2800)};
-const T={notices:{l:'공지사항',n:1},scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],['sport','종목'],['amount','장학금액',1],['note','비고']]},
+const T={stats:{l:'방문 통계',v:1},notices:{l:'공지사항',n:1},scholars:{l:'장학생',c:[['name','성명'],['phone','전화번호'],['sport','종목'],['amount','장학금액',1],['note','비고']]},
  donors:{l:'후원회원',c:[['name','성명'],['phone','전화번호'],['amount','후원액',1],['note','비고']]},
- stories:{l:'활동스토리',p:1},files:{l:'자료실',p:1},stats:{l:'방문 통계',v:1}};
+ stories:{l:'활동스토리',p:1},files:{l:'자료실',p:1}};
 let sb;
 async function init(){
  if(!window.CFG||!CFG.url){$('#login').style.display='block';$('#login').innerHTML='<h2>설정이 필요합니다</h2><p>config.js 에 Supabase 주소와 키를 입력하세요.</p>';return}
@@ -29,7 +29,7 @@ async function init(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return show(0);
  const {data:ok}=await sb.rpc('is_admin');
  if(!ok){toast('관리자 권한이 없는 계정입니다');await sb.auth.signOut();return show(0)}
- try{localStorage.setItem('no-count','1')}catch(e){}$('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('notices')}
+ try{localStorage.setItem('no-count','1')}catch(e){}$('#tabs').innerHTML=Object.keys(T).map(k=>`<button id="t_${k}" onclick="tab('${k}')">${T[k].l}</button>`).join('');show(1);tab('stats')}
 const show=on=>{$('#login').style.display=on?'none':'block';$('#app').style.display=on?'block':'none'};
 async function login(){const h=new URL(CFG.url.trim()).host;if(!/\.supabase\.(co|in)$/.test(h))return alert('config.js 의 url 이 Supabase 프로젝트 주소가 아닙니다.\n현재 값: '+CFG.url+'\n올바른 형태: https://프로젝트코드.supabase.co');const {error}=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});if(error)return alert('로그인 실패: '+error.message+'\n(연결 주소: '+h+')');init()}
 async function logout(){await sb.auth.signOut();show(0)}
