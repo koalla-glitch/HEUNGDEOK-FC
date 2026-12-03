@@ -1,5 +1,5 @@
 /* 메뉴는 이 파일 한 곳에서만 수정합니다. 모든 페이지의 상단 메뉴·소제목·푸터가 함께 바뀝니다. */
-const SITE={name:'청주흥덕FC 꿈나무 장학회',
+const SITE={name:'(사)청주흥덕FC 꿈나무 장학회',
  addr:'(28549) 충청북도 청주시 서원구 사북로 87 수빈빌딩 4층',tel:'010-5461-0057',mail:'p323500@nate.com'};
 const MENU=[
  {t:'장학회 소개',s:[['장학회 소개','about-purpose.html'],['이사장 인사말','about-greeting.html'],['함께하는 사람들','about-people.html'],['찾아오시는 길','about-map.html']]},
