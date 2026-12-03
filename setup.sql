@@ -31,3 +31,13 @@ create policy n_write on notices for all to authenticated using(is_admin()) with
 grant select on notices to anon;
 grant select,insert,update,delete on notices to authenticated;
 grant usage,select on all sequences in schema public to authenticated;
+
+-- [방문 통계용] 이미 setup 을 실행했다면 이 부분만 따로 Run 하세요 (개인정보 없이 날짜별 숫자만 저장)
+create table visit_days(day date primary key,views bigint default 0,visitors bigint default 0);
+alter table visit_days enable row level security;
+create policy v_admin on visit_days for select to authenticated using(is_admin());
+grant select on visit_days to authenticated;
+create or replace function track_visit(is_new boolean) returns void language sql security definer set search_path=public as $$
+ insert into visit_days(day,views,visitors) values((now() at time zone 'Asia/Seoul')::date,1,case when is_new then 1 else 0 end)
+ on conflict(day) do update set views=visit_days.views+1,visitors=visit_days.visitors+case when is_new then 1 else 0 end $$;
+grant execute on function track_visit(boolean) to anon, authenticated;
