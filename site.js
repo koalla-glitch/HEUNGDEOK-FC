@@ -15,7 +15,7 @@ const MENU=[
  const nav=MENU.map(m=>`<div class="m${own(m)?' on':''}"><a href="${link(m)}">${m.t}</a>`+
   (m.s?`<div class="sub">${m.s.map(x=>`<a href="${x[1]}"${x[1]===cur?' class="on"':''}>${x[0]}</a>`).join('')}</div>`:'')+`</div>`).join('');
  document.body.insertAdjacentHTML('afterbegin',
-  `<header><div class="wrap nav"><a class="logo" href="index.html"><i></i>${SITE.name}</a>
+  `<header><div class="wrap nav"><a class="logo" href="index.html"><img src="logo.png" alt="" style="height:38px;width:auto;flex:none"><span style="line-height:1.25">${SITE.name.replace(/^(.*FC) (.*)$/,'<span style="white-space:nowrap">$1</span> <span style="white-space:nowrap">$2</span>')}</span></a>
   <nav id="nav">${nav}<div class="m pwa"><a href="#" onclick="pwaInstall();return false">📲 앱으로 설치</a></div></nav><a class="cta" href="index.html#join">후원하기</a><a class="adm" href="admin.html">관리자</a>
   <button class="burger" aria-label="메뉴" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></header>`);
  const grp=MENU.find(own);
@@ -24,7 +24,7 @@ const MENU=[
   document.querySelector('header').insertAdjacentHTML('afterend',
    `<div class="subhero"><div class="ring"></div><div class="wrap"><div class="crumb">HOME › ${grp.t}</div><h1>${document.body.dataset.title}</h1>${tabs}</div></div>`);}
  document.body.insertAdjacentHTML('beforeend',
-  `<footer><div class="wrap"><b>${SITE.name}</b>${SITE.addr} · Tel: ${SITE.tel} · E-mail: ${SITE.mail}<br>
+  `<footer><div class="wrap"><img src="logo.png" alt="" style="height:72px;width:auto;display:block;margin-bottom:14px"><b>${SITE.name}</b>${SITE.addr} · Tel: ${SITE.tel} · E-mail: ${SITE.mail}<br>
   <p style="margin:12px 0">${MENU.map(m=>`<a href="${link(m)}">${m.t}</a>`).join('')}</p>
   Copyright © ${SITE.name}. All rights reserved. <a href="admin.html" style="margin:0 0 0 10px;text-decoration:underline">관리자</a></div></footer>`);
 })();
@@ -61,7 +61,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
  '#pop p{font-size:18px;font-weight:700;line-height:1.6;word-break:keep-all;margin:0 0 24px}#pop .bt{display:flex;gap:10px}#pop button{flex:1;font:inherit;font-size:14.5px;font-weight:700;padding:12px 8px;border-radius:99px;cursor:pointer;border:1.5px solid var(--green,#0a8f4e);background:none;color:var(--green,#0a8f4e)}#pop button.p{background:var(--green,#0a8f4e);color:#fff}#pop button:focus-visible{outline:3px solid var(--lime,#b6f23c);outline-offset:2px}';
  document.head.appendChild(st);
  const el=document.createElement('div');el.id='pop';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
- el.innerHTML='<div class="box"><i></i><small>NOTICE</small><p></p><div class="bt"><button id="pop-day">오늘 하루 보지 않기</button><button class="p" id="pop-x">닫기</button></div></div>';
+ el.innerHTML='<div class="box"><img src="logo.png" alt="" style="height:66px;width:auto;display:block;margin:0 auto 14px"><small>NOTICE</small><p></p><div class="bt"><button id="pop-day">오늘 하루 보지 않기</button><button class="p" id="pop-x">닫기</button></div></div>';
  el.querySelector('p').textContent=POPUP.text;
  const close=()=>{el.classList.remove('on');document.body.style.overflow=prev;document.removeEventListener('keydown',key);setTimeout(()=>el.remove(),300)},key=e=>{if(e.key==='Escape')close()};let prev='';
  el.querySelector('#pop-x').onclick=close;el.querySelector('#pop-day').onclick=()=>{try{localStorage.setItem('popup-hide',today)}catch(e){}close()};

@@ -88,3 +88,4 @@ footer b{color:#fff;font-size:17px;display:block;margin-bottom:8px}footer a{marg
 .stats{grid-template-columns:repeat(5,1fr)}.stat b{font-size:clamp(24px,3.4vw,38px)}@media(max-width:860px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}}
 .news details{border-bottom:1px solid var(--line)}.news summary{display:flex;justify-content:space-between;gap:16px;padding:20px 4px;font-weight:500;cursor:pointer;list-style:none}.news summary::-webkit-details-marker{display:none}.news summary:hover{color:var(--green)}.news .nb{padding:0 4px 24px;color:var(--mute);white-space:pre-line}
 
+@media(max-width:480px){.logo{font-size:14.5px;gap:7px}.logo img{height:34px!important}}
