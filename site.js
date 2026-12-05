@@ -17,13 +17,13 @@ const MENU=[
   (m.s?`<div class="sub">${m.s.map(x=>`<a href="${x[1]}"${x[1]===cur?' class="on"':''}>${x[0]}</a>`).join('')}</div>`:'')+`</div>`).join('');
  document.body.insertAdjacentHTML('afterbegin',
   `<header><div class="wrap nav"><a class="logo" href="index.html"><img src="${LOGO}" alt="" style="height:38px;width:auto;flex:none"><span style="line-height:1.25">${SITE.name.replace(/^(.*FC) (.*)$/,'<span style="white-space:nowrap">$1</span> <span style="white-space:nowrap">$2</span>')}</span></a>
-  <nav id="nav">${nav}<div class="m pwa"><a href="#" onclick="pwaInstall();return false">📲 앱으로 설치</a></div></nav><a class="cta" href="index.html#join">후원하기</a><a class="adm" href="admin.html">관리자</a>
+  <nav id="nav">${nav}<div class="m pwa"><a href="#" onclick="pwaInstall();return false">📲 앱으로 설치</a></div></nav><a class="cta" href="donate.html">후원하기</a><a class="adm" href="admin.html">관리자</a>
   <button class="burger" aria-label="메뉴" onclick="document.getElementById('nav').classList.toggle('open')">☰</button></div></header>`);
  const grp=MENU.find(own);
- if(document.body.dataset.title&&grp){
-  const tabs=grp.s?`<div class="subnav">${grp.s.map(x=>`<a href="${x[1]}"${x[1]===cur?' class="on"':''}>${x[0]}</a>`).join('')}</div>`:'';
+ if(document.body.dataset.title){
+  const tabs=grp&&grp.s?`<div class="subnav">${grp.s.map(x=>`<a href="${x[1]}"${x[1]===cur?' class="on"':''}>${x[0]}</a>`).join('')}</div>`:'';
   document.querySelector('header').insertAdjacentHTML('afterend',
-   `<div class="subhero"><div class="ring"></div><div class="wrap"><div class="crumb">HOME › ${grp.t}</div><h1>${document.body.dataset.title}</h1>${tabs}</div></div>`);}
+   `<div class="subhero"><div class="ring"></div><div class="wrap"><div class="crumb">HOME › ${grp?grp.t:document.body.dataset.title}</div><h1>${document.body.dataset.title}</h1>${tabs}</div></div>`);}
  document.body.insertAdjacentHTML('beforeend',
   `<footer><div class="wrap"><img src="${LOGO}" alt="" style="height:72px;width:auto;display:block;margin-bottom:14px"><b>${SITE.name}</b>${SITE.addr} · Tel: ${SITE.tel} · E-mail: ${SITE.mail}<br>
   <p style="margin:12px 0">${MENU.map(m=>`<a href="${link(m)}">${m.t}</a>`).join('')}</p>
