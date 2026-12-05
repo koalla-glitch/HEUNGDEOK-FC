@@ -1,8 +1,8 @@
-/* story.html, archive.html 에서 관리자가 올린 내용을 불러와 보여줍니다. config.js가 비어 있으면 예시 내용이 그대로 보입니다. */
-(async()=>{const el=document.getElementById('dyn');if(!el||!window.CFG||!CFG.url)return;
+/* story.html, archive.html 에서 관리자가 올린 내용을 불러와 보여줍니다. 불러오는 동안에는 회색 자리표시가 보입니다. */
+(async()=>{const el=document.getElementById('dyn');if(!el)return;const MSG=t=>{el.innerHTML='<p style="color:var(--mute);padding:8px 4px">'+t+'</p>'};if(!window.CFG||!CFG.url||typeof supabase==='undefined')return MSG('등록된 게시물이 없습니다.');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sb=supabase.createClient(new URL(CFG.url.trim()).origin,CFG.key.trim()),k=el.dataset.kind,{data,error}=await sb.from(k).select('*').order('id',{ascending:false});
-if(error)return;const d=r=>r.created_at.slice(0,10).replace(/-/g,'.');
+if(error)return MSG('목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');const d=r=>r.created_at.slice(0,10).replace(/-/g,'.');
 if(!data.length){el.innerHTML='<p style="color:var(--mute)">등록된 게시물이 없습니다.</p>';return}
 if(k==='notices'){data.sort((a,b)=>(b.pinned-a.pinned)||(b.id-a.id));el.innerHTML=data.map(r=>`<details><summary><span>${r.pinned?'📌 ':''}${esc(r.title)}</span><time>${d(r)}</time></summary><div class="nb">${esc(r.body)}</div></details>`).join('');return}
 if(k==='files'){el.innerHTML=`<table><thead><tr><th>번호</th><th>제목</th><th>등록일</th><th>파일</th></tr></thead><tbody>${data.map((r,i)=>`<tr><td>${data.length-i}</td><td>${esc(r.title)}</td><td>${d(r)}</td><td><a class="dl" href="${esc(r.file_url)}" download="${esc(r.file_name)}" target="_blank">다운로드</a></td></tr>`).join('')}</tbody></table>`;return}
